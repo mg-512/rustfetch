@@ -27,13 +27,9 @@ fn main() {
 fn get_name() -> Result<String, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("/etc/os-release")?;
 
-    let os_name = contents.lines().nth(1);
-    if os_name.is_none() {
-        println!("Emtpy file was read");
-    }
+    let os_name = contents.lines().nth(1).ok_or("Empty file was read")?;
 
     Ok(os_name
-        .unwrap()
         .split_once("=")
         .unwrap()
         .1
