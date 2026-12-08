@@ -3,8 +3,13 @@ use std::env;
 use std::path::Path;
 
 fn main() {
-    match get_name() {
-        Ok(name) => println!("Name: {}", name),
+    match get_username() {
+        Ok(username) => println!("Username: {}", username),
+        Err(error) => println!("Couldn't read username: {}", error)
+    };
+
+    match get_os_name() {
+        Ok(os_name) => println!("OS name: {}", os_name),
         Err(error) => println!("Couldn't read OS name: {}", error)
     };
 
@@ -24,7 +29,13 @@ fn main() {
     };
 }
 
-fn get_name() -> Result<String, Box<dyn std::error::Error>> {
+fn get_username() -> Result<String, Box<dyn std::error::Error>> {
+    let username = env::var("USER")?;
+
+    Ok(username)
+}
+
+fn get_os_name() -> Result<String, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("/etc/os-release")?;
 
     let os_name = contents.lines().nth(1).ok_or("Empty file was read")?;

@@ -4,6 +4,7 @@
 > Note: Rustfetch is primarily a learning project for helping me learn Rust and currently only supports Linux
 
 Currently displays:
+- Username
 - OS name
 - Uptime
 - Memory usage
