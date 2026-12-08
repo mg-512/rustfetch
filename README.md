@@ -7,3 +7,4 @@ Currently displays:
 - OS name
 - Uptime
 - Memory usage
+- Shell

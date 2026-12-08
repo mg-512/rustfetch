@@ -1,4 +1,6 @@
 use std::fs;
+use std::env;
+use std::path::Path;
 
 fn main() {
     match get_name() {
@@ -14,6 +16,11 @@ fn main() {
     match get_memory() {
         Ok(memory) => println!("Memory: {}", memory),
         Err(error) => println!("Couldn't read memory: {}", error)
+    };
+
+    match get_shell() {
+        Ok(shell) => println!("Shell: {}", shell),
+        Err(error) => println!("Couldn't read shell: {}", error)
     };
 }
 
@@ -55,4 +62,13 @@ fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
     memory.push_str(used_memory);
 
     Ok(memory)
+}
+
+fn get_shell() -> Result<String, Box<dyn std::error::Error>> {
+    let shell = env::var("SHELL")?;
+    let shell = Path::new(&shell).file_name().ok_or("Invalid shell")?;
+
+    let shell = shell.to_str().ok_or("Invalid UTF-8")?;
+
+    Ok(shell.to_string())
 }
