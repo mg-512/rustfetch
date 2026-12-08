@@ -19,7 +19,7 @@ fn main() {
     };
 
     match get_memory() {
-        Ok(memory) => println!("Memory: {}", memory),
+        Ok(memory) => println!("Memory: {} MiB", memory),
         Err(error) => println!("Couldn't read memory: {}", error)
     };
 
@@ -69,8 +69,8 @@ fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
 
     let used_memory = total_memory - available_memory;
 
-    let total_memory = total_memory.to_string();
-    let used_memory = used_memory.to_string();
+    let total_memory = (total_memory / 1024).to_string();
+    let used_memory = (used_memory / 1024).to_string();
 
     let mut memory: String = String::new();
 
