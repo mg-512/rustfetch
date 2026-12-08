@@ -62,11 +62,21 @@ fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("/proc/meminfo")?;
 
     let total_memory = contents.lines().next().unwrap().split_whitespace().nth(1).unwrap();
-    let used_memory = contents.lines().nth(1).unwrap().split_whitespace().nth(1).unwrap();
+    let available_memory = contents.lines().nth(2).unwrap().split_whitespace().nth(1).unwrap();
 
-    let mut memory = total_memory.to_string(); 
+    let total_memory: usize = total_memory.parse()?;
+    let available_memory: usize = available_memory.parse()?;
+
+    let used_memory = total_memory - available_memory;
+
+    let total_memory = total_memory.to_string();
+    let used_memory = used_memory.to_string();
+
+    let mut memory: String = String::new();
+
+    memory.push_str(&used_memory);
     memory.push_str(" / ");
-    memory.push_str(used_memory);
+    memory.push_str(&total_memory);
 
     Ok(memory)
 }
