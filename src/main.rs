@@ -19,7 +19,7 @@ fn main() {
     };
 
     match get_memory() {
-        Ok(memory) => println!("Memory: {} MiB", memory),
+        Ok(memory) => println!("Memory: {}", memory),
         Err(error) => println!("Couldn't read memory: {}", error),
     };
 
@@ -61,34 +61,33 @@ fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
 
     let total_memory = contents
         .lines()
-        .next()
-        .unwrap()
-        .split_whitespace()
-        .nth(1)
-        .unwrap();
+        .find_map(|line| line.strip_prefix("MemTotal:"))
+        .ok_or("MemTotal not found")?;
+
+    let total_memory = total_memory
+        .strip_suffix(" kB")
+        .ok_or("Invalid MemTotal format in /proc/meminfo")?
+        .trim();
+
     let available_memory = contents
         .lines()
-        .nth(2)
-        .unwrap()
-        .split_whitespace()
-        .nth(1)
-        .unwrap();
+        .find_map(|line| line.strip_prefix("MemAvailable:"))
+        .ok_or("MemAvailable not found")?;
 
-    let total_memory: usize = total_memory.parse()?;
-    let available_memory: usize = available_memory.parse()?;
+    let available_memory = available_memory
+        .strip_suffix(" kB")
+        .ok_or("Invalid MemAvailable format in /proc/meminfo")?
+        .trim();
+
+    let total_memory: u64 = total_memory.parse()?;
+    let available_memory: u64 = available_memory.parse()?;
 
     let used_memory = total_memory - available_memory;
 
     let total_memory = (total_memory / 1024).to_string();
     let used_memory = (used_memory / 1024).to_string();
 
-    let mut memory: String = String::new();
-
-    memory.push_str(&used_memory);
-    memory.push_str(" / ");
-    memory.push_str(&total_memory);
-
-    Ok(memory)
+    Ok(format!("{} MiB / {} MiB", used_memory, total_memory))
 }
 
 fn get_shell() -> Result<String, Box<dyn std::error::Error>> {
