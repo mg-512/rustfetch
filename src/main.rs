@@ -1,31 +1,31 @@
-use std::fs;
 use std::env;
+use std::fs;
 use std::path::Path;
 
 fn main() {
     match get_username() {
         Ok(username) => println!("Username: {}", username),
-        Err(error) => println!("Couldn't read username: {}", error)
+        Err(error) => println!("Couldn't read username: {}", error),
     };
 
     match get_os_name() {
         Ok(os_name) => println!("OS name: {}", os_name),
-        Err(error) => println!("Couldn't read OS name: {}", error)
+        Err(error) => println!("Couldn't read OS name: {}", error),
     };
 
     match get_uptime() {
         Ok(uptime) => println!("Uptime: {} seconds", uptime),
-        Err(error) => println!("Couldn't read uptime: {}", error)
+        Err(error) => println!("Couldn't read uptime: {}", error),
     };
 
     match get_memory() {
         Ok(memory) => println!("Memory: {} MiB", memory),
-        Err(error) => println!("Couldn't read memory: {}", error)
+        Err(error) => println!("Couldn't read memory: {}", error),
     };
 
     match get_shell() {
         Ok(shell) => println!("Shell: {}", shell),
-        Err(error) => println!("Couldn't read shell: {}", error)
+        Err(error) => println!("Couldn't read shell: {}", error),
     };
 }
 
@@ -43,9 +43,7 @@ fn get_os_name() -> Result<String, Box<dyn std::error::Error>> {
         .find_map(|line| line.strip_prefix("PRETTY_NAME="))
         .ok_or("PRETTY_NAME not found")?;
 
-    Ok(os_name
-        .trim_matches('"')
-        .to_string())
+    Ok(os_name.trim_matches('"').to_string())
 }
 
 fn get_uptime() -> Result<String, Box<dyn std::error::Error>> {
@@ -61,8 +59,20 @@ fn get_uptime() -> Result<String, Box<dyn std::error::Error>> {
 fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("/proc/meminfo")?;
 
-    let total_memory = contents.lines().next().unwrap().split_whitespace().nth(1).unwrap();
-    let available_memory = contents.lines().nth(2).unwrap().split_whitespace().nth(1).unwrap();
+    let total_memory = contents
+        .lines()
+        .next()
+        .unwrap()
+        .split_whitespace()
+        .nth(1)
+        .unwrap();
+    let available_memory = contents
+        .lines()
+        .nth(2)
+        .unwrap()
+        .split_whitespace()
+        .nth(1)
+        .unwrap();
 
     let total_memory: usize = total_memory.parse()?;
     let available_memory: usize = available_memory.parse()?;
