@@ -38,12 +38,12 @@ fn get_username() -> Result<String, Box<dyn std::error::Error>> {
 fn get_os_name() -> Result<String, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("/etc/os-release")?;
 
-    let os_name = contents.lines().nth(1).ok_or("Empty file was read")?;
+    let os_name = contents
+        .lines()
+        .find_map(|line| line.strip_prefix("PRETTY_NAME="))
+        .ok_or("PRETTY_NAME not found")?;
 
     Ok(os_name
-        .split_once("=")
-        .unwrap()
-        .1
         .trim_matches('"')
         .to_string())
 }
