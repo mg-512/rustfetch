@@ -49,9 +49,7 @@ fn get_os_name() -> Result<String, Box<dyn std::error::Error>> {
 fn get_uptime() -> Result<String, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("/proc/uptime")?;
 
-    let uptime: Vec<&str> = contents.split_whitespace().collect();
-
-    let uptime = uptime[0];
+    let uptime = contents.split_whitespace().next().ok_or("Invalid uptime format in /proc/uptime")?;
 
     Ok(uptime.to_string())
 }
