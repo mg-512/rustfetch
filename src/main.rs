@@ -14,7 +14,7 @@ fn main() {
     };
 
     match get_uptime() {
-        Ok(uptime) => println!("Uptime: {} seconds", uptime),
+        Ok(uptime) => println!("Uptime: {}", uptime),
         Err(error) => println!("Couldn't read uptime: {}", error),
     };
 
@@ -49,9 +49,21 @@ fn get_os_name() -> Result<String, Box<dyn std::error::Error>> {
 fn get_uptime() -> Result<String, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("/proc/uptime")?;
 
-    let uptime = contents.split_whitespace().next().ok_or("Invalid uptime format in /proc/uptime")?;
+    let uptime = contents
+        .split_whitespace()
+        .next()
+        .ok_or("Invalid uptime format in /proc/uptime")?;
+    let uptime: f64 = uptime.parse()?;
+    let uptime: u64 = uptime.round() as u64;
 
-    Ok(uptime.to_string())
+    let hours = uptime / 3600;
+    let minutes = (uptime % 3600) / 60;
+    let seconds = uptime % 60;
+
+    Ok(format!(
+        "{} hours, {} minutes and {} seconds",
+        hours, minutes, seconds
+    ))
 }
 
 fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
