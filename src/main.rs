@@ -43,23 +43,14 @@ fn get_os_name() -> Result<String, Box<dyn std::error::Error>> {
 }
 
 fn get_uptime() -> Result<String, Box<dyn std::error::Error>> {
-    let contents = fs::read_to_string("/proc/uptime")?;
+    let uptime = System::uptime()?;
 
-    let uptime = contents
-        .split_whitespace()
-        .next()
-        .ok_or("Invalid uptime format in /proc/uptime")?;
-    let uptime: f64 = uptime.parse()?;
-    let uptime: u64 = uptime.round() as u64;
-
-    let hours = uptime / 3600;
+    let days = uptime / 86400;
+    let hours = (uptime % 86400) / 3600;
     let minutes = (uptime % 3600) / 60;
     let seconds = uptime % 60;
 
-    Ok(format!(
-        "{} hours, {} minutes and {} seconds",
-        hours, minutes, seconds
-    ))
+    Ok(format!("{}d {}h {}m {}s", days, hours, minutes, seconds))
 }
 
 fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
