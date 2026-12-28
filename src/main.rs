@@ -1,4 +1,5 @@
 use std::env;
+use sysinfo::System;
 use std::fs;
 use std::path::Path;
 
@@ -62,35 +63,11 @@ fn get_uptime() -> Result<String, Box<dyn std::error::Error>> {
 }
 
 fn get_memory() -> Result<String, Box<dyn std::error::Error>> {
-    let contents = fs::read_to_string("/proc/meminfo")?;
+    let mut sys = System::new()?;
+    sys.refresh_memory();
 
-    let total_memory = contents
-        .lines()
-        .find_map(|line| line.strip_prefix("MemTotal:"))
-        .ok_or("MemTotal not found")?;
-
-    let total_memory = total_memory
-        .strip_suffix(" kB")
-        .ok_or("Invalid MemTotal format in /proc/meminfo")?
-        .trim();
-
-    let available_memory = contents
-        .lines()
-        .find_map(|line| line.strip_prefix("MemAvailable:"))
-        .ok_or("MemAvailable not found")?;
-
-    let available_memory = available_memory
-        .strip_suffix(" kB")
-        .ok_or("Invalid MemAvailable format in /proc/meminfo")?
-        .trim();
-
-    let total_memory: u64 = total_memory.parse()?;
-    let available_memory: u64 = available_memory.parse()?;
-
-    let used_memory = total_memory - available_memory;
-
-    let total_memory = (total_memory / 1024).to_string();
-    let used_memory = (used_memory / 1024).to_string();
+    let used_memory = sys.used_memory() / 1024 / 1024;
+    let total_memory = sys.total_memory() / 1024 / 1024;
 
     Ok(format!("{} MiB / {} MiB", used_memory, total_memory))
 }
