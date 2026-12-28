@@ -1,6 +1,5 @@
 use std::env;
 use sysinfo::System;
-use std::fs;
 use std::path::Path;
 
 fn main() {
