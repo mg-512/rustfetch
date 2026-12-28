@@ -30,20 +30,15 @@ fn main() {
 }
 
 fn get_username() -> Result<String, Box<dyn std::error::Error>> {
-    let username = env::var("USER")?;
+    let username = whoami::username()?;
 
     Ok(username)
 }
 
 fn get_os_name() -> Result<String, Box<dyn std::error::Error>> {
-    let contents = fs::read_to_string("/etc/os-release")?;
+    let os_name = whoami::distro()?;
 
-    let os_name = contents
-        .lines()
-        .find_map(|line| line.strip_prefix("PRETTY_NAME="))
-        .ok_or("PRETTY_NAME not found")?;
-
-    Ok(os_name.trim_matches('"').to_string())
+    Ok(os_name)
 }
 
 fn get_uptime() -> Result<String, Box<dyn std::error::Error>> {
